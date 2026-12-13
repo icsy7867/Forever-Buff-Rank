@@ -6,7 +6,7 @@ local locked=false; function InCombatLockdown() return locked end
 STANDARD_TEXT_FONT='mock'; UIParent={}; local containers={}; local created=0
 local function frame()
     local f={shown=true,slots={}}
-    for _,name in ipairs({'SetFrameStrata','SetAllPoints','SetSize','ClearAllPoints','SetPoint','SetAlpha','SetIcon','SetDurationCooldown','SetHideCountdownNumbers','SetTexture','SetFont','SetTextColor'}) do f[name]=function() end end
+    for _,name in ipairs({'SetFrameStrata','SetColorTexture','SetAllPoints','SetSize','ClearAllPoints','SetPoint','SetAlpha','SetIcon','SetDurationCooldown','SetHideCountdownNumbers','SetTexture','SetFont','SetTextColor'}) do f[name]=function() end end
     f.SetText=function(self,t) self.text=t end
     f.Hide=function(self) self.shown=false end; f.Show=function(self) self.shown=true end
     f.SetShown=function(self,v) self.shown=v end; f.IsShown=function(self) return self.shown end
@@ -35,4 +35,28 @@ h=A.Native.hosts[target]; assert(h.valid and h.slotCount==20 and #containers==2)
 assert(h.container.slots.regrowth_3.filter=='HELPFUL' and h.container.slots.regrowth_3.opts.candidateFilters.includeSpellIDs[8939])
 assert(h.container.slots.regrowth_9.button.label.text=='9')
 A.db.spells.regrowth.enabled=false; A.db.spells.rejuvenation.enabled=false; A.Native.Refresh(found); assert(h.detached and not h.shown)
+-- Restore a correctly bound non-target frame in combat without rebuilding or changing its native unit.
+A.db.spells.rejuvenation.enabled=true; A.db.focus.mode='side'
+local focus=frame(); local token='focus'; local visible=true
+A.Frames={Unit=function() return token end,Visible=function() return visible end}
+local focusFound={[focus]={frame=focus,kind='focus',unit='focus'}}
+A.Native.Refresh(focusFound); local fh=A.Native.hosts[focus]; assert(fh.valid and not fh.preview)
+local count=created; local planCount=A.Native.plansBuilt; A.Native.Refresh(focusFound); assert(created==count and A.Native.plansBuilt==planCount)
+locked=true; visible=false; A.Native.CheckBindings(); assert(not fh.shown)
+visible=true; A.Native.CheckBindings(); assert(fh.shown and created==count)
+token='party1'; A.Native.CheckBindings(); assert(not fh.shown); token='focus'; A.Native.CheckBindings(); assert(fh.shown)
+locked=false; A.preview=true; A.Native.Refresh(focusFound); assert(fh.preview.shown and fh.container.shown)
+locked=true; A.preview=false; A.Native.CancelPreviews(); assert(not fh.preview.shown and fh.container.shown)
+locked=false
+-- Bound retries for temporary initialization failure, and explicit recovery.
+local clock=100; function GetTime() return clock end
+local original=CreateFrame; local failures=0
+function CreateFrame(kind,...) if kind=='AuraContainer' and failures<3 then failures=failures+1; error('mock creation failure') end return original(kind,...) end
+local failed=frame(); local fd={[failed]={frame=failed,kind='target',unit='target'}}
+A.Print=function() end; A.Native.Refresh(fd); assert(not A.Native.hosts[failed].valid and failures==1)
+clock=104; A.Native.Refresh(fd); assert(failures==1)
+clock=105; A.Native.Refresh(fd); assert(failures==2)
+clock=115; A.Native.Refresh(fd); assert(failures==3)
+clock=200; A.Native.Refresh(fd); assert(not A.Native.hosts[failed].valid)
+A.Native.Retry(); A.Native.Refresh(fd); assert(A.Native.hosts[failed].valid)
 print('Native mock regression passed')

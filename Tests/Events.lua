@@ -30,5 +30,8 @@ A:Slash('targetonly'); assert(A.db.target.mode=='side' and A.db.party.mode=='off
 A:Slash('test'); assert(A.preview); A:Slash('test'); assert(not A.preview)
 locked=true; scripts.OnEvent(nil,'PLAYER_REGEN_DISABLED'); scripts.OnUpdate(nil,.25); assert(refreshes==1 and checks==2)
 locked=false; scripts.OnEvent(nil,'PLAYER_REGEN_ENABLED'); scripts.OnUpdate(nil,.25); assert(refreshes==2)
+A:Slash('test'); assert(A.preview); locked=true; scripts.OnEvent(nil,'PLAYER_REGEN_DISABLED'); assert(not A.preview); A:Slash('test'); assert(not A.preview); locked=false
+A:Slash('test'); scripts.OnUpdate(nil,31); assert(not A.preview)
+A:RequestRefresh(true); local old=refreshes; scripts.OnUpdate(nil,.25); assert(refreshes==old); scripts.OnUpdate(nil,.4); assert(refreshes==old+1)
 A:Slash('status'); A:Slash('reset'); assert(A.db.party.mode=='side')
 print('Event and command tests passed')

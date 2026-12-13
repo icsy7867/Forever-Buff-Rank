@@ -1,6 +1,15 @@
-# Forever Buff Ranks 0.3.0
+# Forever Buff Ranks 0.3.1
 
-Standalone addon for WoW Forever interface 16001. No other addons required. Tracks 114 ordinary learnable rank IDs across 17 helpful spell families from all nine classes (not NPC/item copies). Rejuvenation side indicators were observed working in the earlier release, including on focus during combat. Expanded spell support and v0.3.0 visual alerts still require live testing.
+Standalone addon for WoW Forever interface 16001. No other addons required. Tracks 114 ordinary learnable rank IDs across 17 helpful spell families from all nine classes (not NPC/item copies). Rejuvenation side indicators were observed working in the earlier release, including on focus during combat. Expanded spell support and v0.3.1 still require live testing.
+
+## What's new in 0.3.1
+
+- Per-frame horizontal/vertical spacing, group alignment (First preserves the original behavior; Start/End align to the relevant unit frame edge, Center centers the reserved grid), rank text X/Y offsets, independent unit labels, configurable border thickness and missing border opacity. Legacy spacing migrates to both axes.
+- Missing icon styles: Legacy, Desaturated, Dimmed, Cross, Border, Tint. Legacy respects the existing X preference; the others have their own presentation. Missing icons and early-loss alerts are suppressed for intentionally hidden maximum ranks by default; opt in to override. Own-only self-buff missing icons (e.g., Mana Shield) are shown only on self or a publicly confirmed self alias; unknown identity fails closed. All-caster self-buff tracking remains possible on other units.
+- Settings editors have scrollable controls, direct numeric input (Enter to commit), tooltips, saved window position and tab, Escape close, frame copy/copy-to-all and individual frame reset. Copy preserves destination enablement. Global reset asks for confirmation in the client. The class spell list automatically grows to accommodate more catalog entries.
+- Frame visibility recovery checks the last bound token on all existing hosts, including party/raid/focus. New/reassigned hosts still defer native reconfiguration until after combat. Native previews are no longer hidden; synthetic preview layers are created on demand, and cannot be started during combat.
+- Event-triggered refresh with a five-second fallback, cached slot plans and learned ranks, cached successful spell textures, cached early-loss ID maps, active-host alert updates, no-op setting detection and coalesced editor changes. `/fbr perf` reports counters, not measured memory or FPS. Failed native initialization is retried at most twice automatically with backoff, and `/fbr refresh` permits explicit recovery.
+- In-game validation is still required. No new spell IDs, native overlays, confirmed purge alerts, or audio were added. Native style changes can still allocate new containers; there is no unsafe protected-widget reuse or active-only packing.
 
 ## Installation
 
@@ -19,12 +28,14 @@ Extract `ForeverBuffRanks.zip` into `World of Warcraft/_forever_/Interface/AddOn
 | `/fbr probe 774` | Inspect optional static client rank metadata outside combat; diagnostic only |
 | `/fbr test` | Toggle synthetic preview (one sample rank per enabled family) on visible side-enabled frames, outside combat |
 | `/fbr status` | Report discovered frame units, configured modes, native slot creation and errors |
+| `/fbr perf` | Report active/configured slots, session creation/retirement counts, retries and cached plan builds |
+| `/fbr errors` | Show recorded initialization and API errors |
 | `/fbr targetonly` | Enable only target side indicators |
 | `/fbr target side` | Enable target indicators |
 | `/fbr target off` | Disable target indicators |
 | `/fbr party side` | Enable party side indicators |
 | `/fbr raid side` | Enable raid side indicators |
-| `/fbr refresh` | Request layout refresh |
+| `/fbr refresh` | Request layout refresh, invalidate plan cache, and reset failed-host retry budgets |
 | `/fbr debug` | Toggle refresh logging (verbose) |
 | `/fbr reset` | Reset settings |
 
@@ -56,9 +67,9 @@ All new visual features are off by default; frame appearance and spell selection
 
 - Missing icon: dim, desaturated spell icon with configurable opacity, color and optional X. Built behind the native active icon; the active icon obscures it while present. No Lua reads of native visibility. A missing icon indicates absence of a tracked rank/family, including before first cast, natural expiration, cancellation and dispel. It is not proof of purge. Optionally display only during combat. Compact own-only positions are recommended; all-caster/fixed-rank-strip markers are disabled by default to prevent dozens of empty rank markers, and can be explicitly enabled.
 - Low-rank active border: configurable color and highest highlighted rank (1–3), on the existing native button. Static styling, not a removal notification.
-- Unit labels: optional S (self), T (target), F (focus), party 1–4 or R1–R40, based on actual unit tokens, not visual ordering. The label uses the rank font size. Identical units may appear on multiple frame types; visuals are intentionally local to each frame.
+- Unit labels: optional S (self), T (target), F (focus), party 1–4 or R1–R40, based on actual unit tokens, not visual ordering. The label has independent size, color, anchor and offsets. Identical units may appear on multiple frame types; visuals are intentionally local to each frame.
 - Early-loss border: optional brief colored outline for a previously seen buff that disappears more than one second before the last readable expiration. Only outside combat and when all relevant aura fields and unit GUID are readable. A normal expiration is not a loss; changing target, roster, restricted data or entering combat clears history. This is not a confirmed dispel (manual cancellation and rank replacement in fixed strips may look similar). No combat-log interception or hidden-state inspection. Configurable duration 1–5 seconds.
-- `/fbr alerttest` hides active native indicators on frames with enabled missing markers so you can preview the missing appearance; toggle again to return to live display. Normal `/fbr test` previews active ranks. No sound feature in this release.
+- `/fbr alerttest` draws a clearly labeled synthetic missing preview above native indicators without changing native visibility. Normal `/fbr test` previews active ranks. Both stop on combat entry, on closing the frame/alert editor, after 30 seconds, or when toggled off. No sound feature in this release.
 
 Missing markers are drawn only for eligible, living friendly units; if the client restricts eligibility checks they are suppressed. Auras that cannot be filtered by the native engine, out-of-range updates, hidden maximum ranks and other native visibility restrictions can make an indicator appear absent. The in-game layer ordering and combat behavior are unverified. Do not interpret the indicator as an authoritative event log. Settings changes are applied outside combat.
 
@@ -82,7 +93,7 @@ Missing markers are drawn only for eligible, living friendly units; if the clien
 
 ## Limitations
 
-The native path uses a `CustomAuraContainerTemplate` with one exact spell-ID slot per configured unsuppressed rank per visible unit (20 for Druid, 20 for Priest, 3 for Shaman by default; other classes have none). The native engine controls assignment, visibility, and cooldown; static rank labels are attached in `initializeFrame`. It does not try to read secret aura state. The engine restricts exact matching for hostile helpful auras and other disallowed cases. If slot creation fails, status reports the error; there is no unsafe combat fallback. Frame discovery is limited to default UI. No automated spell casts or clicks. Native slot creation, actual rank IDs applied as aura IDs, button layering, compact raid discovery and taint behavior need client testing. Catalog IDs are normal learnable spell IDs from ForeverDB; some actual applied aura IDs may differ or be aliases. Do not automatically include alternate copies without in-game confirmation. The `/fbr probe` command checks static client spell metadata; this is not a general spell-chain discovery API or aura detector. API availability differs by build. Full automatic discovery, hostile debuffs and active-only gap-free packing are deferred. Slot instances are rebuilt on visual or spell selection changes; old containers are hidden and detached, not destroyed (WoW does not destroy frames); avoid changing settings repeatedly for long sessions. No localization of the settings UI in this prototype.
+The native path uses a `CustomAuraContainerTemplate` with one exact spell-ID slot per configured unsuppressed rank per visible unit (20 for Druid, 20 for Priest, 3 for Shaman by default; other classes have none). The native engine controls assignment, visibility, and cooldown; static rank labels are attached in `initializeFrame`. It does not try to read secret aura state. The engine restricts exact matching for hostile helpful auras and other disallowed cases. If slot creation fails, status reports the error and up to two automatic retries are attempted outside combat; `/fbr refresh` resets the retry budget. There is no unsafe combat fallback. Frame discovery is limited to default UI. No automated spell casts or clicks. Native slot creation, actual rank IDs applied as aura IDs, button layering, compact raid discovery and taint behavior need client testing. Catalog IDs are normal learnable spell IDs from ForeverDB; some actual applied aura IDs may differ or be aliases. Do not automatically include alternate copies without in-game confirmation. The `/fbr probe` command checks static client spell metadata; this is not a general spell-chain discovery API or aura detector. API availability differs by build. Full automatic discovery, hostile debuffs and active-only gap-free packing are deferred. Slot instances are rebuilt on signature-changing visual or spell selection changes; editor changes are coalesced for 0.6 seconds. Position/opacity changes reuse native containers when the signature is unchanged. Old containers are hidden and detached, not destroyed (WoW does not destroy frames). Avoid changing many settings repeatedly for long sessions. No localization of the settings UI in this prototype.
 
 ## References
 

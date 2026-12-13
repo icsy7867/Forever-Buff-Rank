@@ -95,7 +95,7 @@ function S.Plan(s,spells,learned)
             local count=0
             for rank,id in ipairs(spell.ids) do
                 if rank~=excluded then
-                    slots[#slots+1]={key=spell.key..'_'..rank,spell=spell,id=id,rank=rank,own=own,visual=p.visual~=false,position=base+(split and count or 0)}
+                    slots[#slots+1]={key=spell.key..'_'..rank,spell=spell,id=id,rank=rank,own=own,visual=p.visual~=false,suppressed=excluded~=nil,position=base+(split and count or 0)}
                     count=count+1
                 end
             end
@@ -114,6 +114,6 @@ function S.Learned(spells)
 end
 function S.Signature(slots)
     local parts={}
-    for i,slot in ipairs(slots) do parts[i]=slot.id..'/'..slot.position..'/'..(slot.own and 'm' or 'a')..'/'..(slot.visual and 'v' or '-') end
+    for i,slot in ipairs(slots) do parts[i]=slot.id..'/'..slot.position..'/'..(slot.own and 'm' or 'a')..'/'..(slot.visual and 'v' or '-')..'/'..(slot.suppressed and 's' or '-') end
     return table.concat(parts,',')
 end

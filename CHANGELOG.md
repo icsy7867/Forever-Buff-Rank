@@ -1,3 +1,13 @@
+## 0.3.1 — Reliability, appearance and configuration
+
+- Recover correctly bound existing focus, player, party, raid and target hosts after visibility changes; retain combat deferral for native changes.
+- Bound initialization retries; explicit refresh recovery; cache plans, learned ranks, icons and early-loss lookup tables; five-second fallback refresh; debounce editor rebuilds; avoid inactive alert processing and eager preview allocation.
+- Suppress misleading missing/early-loss alerts for hidden maximum ranks by default; suppress own-only self-buff markers on other units.
+- Add independently configurable spacing, group alignment, rank offsets, missing styles, border thickness/opacity and unit label size/color/anchor/offsets.
+- Add scrollable panels and spell list, numeric inputs, tooltips, frame copy/copy-to-all/reset, saved positions/tabs, Escape closing and global reset confirmation.
+- Use ordinary labeled preview layers; cancel on combat, editor close, or 30-second timeout. Native aura visibility is not changed by previews.
+- Add performance/error commands and regression coverage. Live client testing pending; native overlays/audio and protected frame reuse remain deferred.
+
 ## 0.3.0 — Visual notifications
 
 - Optional per-frame missing-buff icons, color/opacity/X, combat-only mode and opt-in rank-strip markers.

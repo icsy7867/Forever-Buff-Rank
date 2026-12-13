@@ -20,6 +20,8 @@ A.catalog = {
     {key='hawk',class='Hunter',name='Aspect of the Hawk',ids={13165,14318,14319,14320,14321,14322,25296}},
     {key='slice',class='Rogue',name='Slice and Dice',ids={5171,6774}},
 }
+local selfOnly={lightning=true,manaShield=true,demonArmor=true,hawk=true,slice=true}
+for _,spell in ipairs(A.catalog) do spell.selfOnly=selfOnly[spell.key]==true end
 A.classes={'Druid','Priest','Paladin','Shaman','Mage','Warlock','Warrior','Hunter','Rogue'}
 A.byKey={}; A.ranks={}; A.familyByID={}
 for _,spell in ipairs(A.catalog) do
@@ -31,10 +33,12 @@ A.fallbackIcon='Interface\\Icons\\Spell_Nature_Rejuvenation'
 function A:Resolve(id)
     if self:Public(id) and type(id)=='number' then return self.ranks[id],self.familyByID[id] end
 end
+local icons={}
 function A:SpellIcon(spell)
+    if icons[spell.key] then return icons[spell.key] end
     if C_Spell and C_Spell.GetSpellTexture then
         local ok,icon=pcall(C_Spell.GetSpellTexture,spell.ids[1])
-        if ok and self:Public(icon) and (type(icon)=='number' or type(icon)=='string') then return icon end
+        if ok and self:Public(icon) and (type(icon)=='number' or type(icon)=='string') then icons[spell.key]=icon; return icon end
     end
     return spell.key=='rejuvenation' and self.fallbackIcon or 134400
 end

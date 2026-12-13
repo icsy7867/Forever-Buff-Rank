@@ -25,4 +25,12 @@ class,name='DRUID','DruidOne'; ForeverBuffRanksDB={spells=legacy,target={initial
 assert(A.db.spells.regrowth.enabled and A.db.target.rows==0 and A.db.target.wrap==3)
 legacy.regrowth.source='mine'; ForeverBuffRanksDB={spells=legacy}; A:InitDB(false); assert(not A.db.spells.regrowth.enabled and A.db.spells.regrowth.source=='mine')
 assert(A:Resolve(1239243)==3)
+-- New settings migrate old spacing and support independent axes and centered groups.
+ForeverBuffRanksDB={target={initialized=true,mode='side',spacing=7,rows=2}}; A:InitDB(false)
+s=A.db.target; assert(s.spacingX==7 and s.spacingY==7)
+s.spacingX=10; s.spacingY=2; s.alignment='CENTER'; local plan={{position=0},{position=1},{position=2}}
+local style=L.Style(s,plan); local x,y=L.PositionOffset(1,style); assert(x==0 and y==-(s.size+2)/2)
+x,y=L.PositionOffset(2,style); assert(x==s.size+10 and y==(s.size+2)/2)
+local prior=A.db.focus.mode; A:CopyFrame('target','focus'); assert(A.db.focus.spacingX==10 and A.db.focus.mode==prior)
+A:ResetFrame('focus'); assert(A.db.focus.spacingX==3 and A.db.focus.mode=='off')
 print('Class defaults, migration and rows tests passed')

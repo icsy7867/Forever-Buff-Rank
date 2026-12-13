@@ -21,7 +21,7 @@ function R.Collect()
     local function add(f,kind,fallback)
         if not f or not A:Public(f) or not R.Visible(f) then return end
         local u=R.Unit(f,fallback)
-        if u then found[f]={unit=u,kind=kind,frame=f} end
+        if u then found[f]={unit=u,kind=kind,frame=f,fallback=fallback} end
     end
     add(TargetFrame,'target','target'); add(PlayerFrame,'player','player'); add(FocusFrame,'focus','focus')
     if not raid then

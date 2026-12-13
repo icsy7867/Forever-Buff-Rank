@@ -46,4 +46,14 @@ friendly=false; V.Update(h); assert(not v.back.shown and not v.flash.shown)
 locked=false; friendly=true; V.Update(h); assert(not v.loss[0].shown)
 -- Per-spell preferences migrate, and changing alert options changes slot signature.
 A.db.spells.rejuvenation.visual=false; A:InitDB(false); assert(not A.db.spells.rejuvenation.visual)
+-- Hidden maximums must not produce misleading missing warnings by default.
+A.db.spells.rejuvenation.visual=true; A.db.spells.rejuvenation.maximum='catalog'
+local planned=A.Selection.Plan(s,A.db.spells,{}); assert(planned[1].suppressed and not V.MissingAllowed(s,planned[1]))
+s.missingSuppressed=true; assert(V.MissingAllowed(s,planned[1])); s.missingSuppressed=false
+-- A self-only own-caster aura has no meaningful missing marker on another player.
+A.db.spells.manaShield.enabled=true; A.Native.Refresh({[frame]={frame=frame,kind='target',unit='target'}})
+h=A.Native.hosts[frame]; v=h.alerts; local manaPos
+for pos,entry in pairs(v.positions) do if entry.slot.spell.key=='manaShield' then manaPos=pos end end
+assert(manaPos and v.missingTiles[manaPos]); function UnitIsUnit() return false end; V.Update(h); assert(not v.missingTiles[manaPos].shown)
+function UnitIsUnit() return true end; V.Update(h); assert(v.missingTiles[manaPos].shown)
 print('Visual alert regression passed (mock UI, no secure combat reads)')

@@ -30,3 +30,8 @@
 - **Cover rank**: rank at or below a configured threshold, highlighted statically for optional low-cost buff protection.
 - **Early loss**: observed disappearance before the last readable expiry, only outside combat; may be cancellation, replacement or dispel. Not a combat dispel event.
 - **Unit label**: token-derived S/T/F, party number or R-number beside a unit frame; not its screen order.
+
+- **Reserved grid alignment**: position the static grid relative to the unit frame (First/Start/Center/End), not the set of currently active buffs.
+- **Suppressed rank**: a rank deliberately excluded by the maximum-rank policy; missing alerts are disabled for that spell by default to avoid false absence.
+- **Debounce**: coalesce closely spaced settings changes before rebuilding native slots.
+- **Retry budget**: maximum automatic native creation attempts for a host and configuration; explicit refresh resets it.
