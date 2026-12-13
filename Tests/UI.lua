@@ -1,0 +1,36 @@
+function UnitClass() return 'Druid','DRUID' end
+function UnitFullName() return 'Test','Realm' end
+-- Mock panel construction, draft/apply/cancel flow, tab and visual changes.
+local A={}; local function load(path) assert(loadfile(path))('ForeverBuffRanks',A) end
+function InCombatLockdown() return false end
+UIParent={}; local frames={}
+local function widget()
+    local f={shown=true,scripts={}}
+    for _,k in ipairs({'SetSize','SetPoint','SetFrameStrata','SetFrameLevel','SetClampedToScreen','EnableMouse','SetMovable','SetBackdrop','SetBackdropColor','RegisterForDrag','StartMoving','StopMovingOrSizing','SetWidth','SetJustifyH','SetTexture','Disable','Enable'}) do f[k]=function() end end
+    f.SetScript=function(self,k,cb) self.scripts[k]=cb end
+    f.SetText=function(self,v) self.text=v end; f.SetChecked=function(self,v) self.checked=v end; f.GetChecked=function(self) return self.checked end
+    f.Hide=function(self) self.shown=false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
+    f.Show=function(self) self.shown=true end; f.IsShown=function(self) return self.shown end
+    f.SetShown=function(self,v) if v then self:Show() else self:Hide() end end
+    f.CreateFontString=function() return widget() end; f.CreateTexture=function() return widget() end
+    return f
+end
+function CreateFrame() local f=widget(); frames[#frames+1]=f; return f end
+load('Core.lua'); load('Data/SpellRanks.lua'); load('Data/Selection.lua'); load('UI/SpellSettings.lua'); load('UI/Settings.lua')
+A:InitDB(true); A.db.spells.regrowth.enabled=false; A.Print=function() end; local updates=0; A.RequestRefresh=function() updates=updates+1 end
+A.UI.Open(); assert(A.UI.panel.shown and A.UI.spellButton.text:find('1 enabled'))
+local function click(label)
+    for _,f in ipairs(frames) do if f.text==label and f.scripts.OnClick then f.scripts.OnClick(f); return end end
+    error('Button not found: '..label)
+end
+click('Choose tracked spells (1 enabled)'); local u=A.SpellUI; assert(u.panel.shown and u.draft.rejuvenation.enabled)
+u.rows[2].enabled.checked=true; u.rows[2].enabled.scripts.OnClick(u.rows[2].enabled)
+assert(u.draft.regrowth.enabled and not A.db.spells.regrowth.enabled)
+click('Cancel'); assert(not u.panel.shown and not u.draft and not A.db.spells.regrowth.enabled)
+A.SpellUI.Open(); u.rows[2].enabled.checked=true; u.rows[2].enabled.scripts.OnClick(u.rows[2].enabled)
+u.rows[2].source.scripts.OnClick(); assert(u.draft.regrowth.source=='mine')
+click('Apply'); assert(A.db.spells.regrowth.enabled and A.db.spells.regrowth.source=='mine' and updates==1)
+assert(A.UI.spellButton.text:find('2 enabled'))
+A.SpellUI.Open(); u.tabs.Priest.scripts.OnClick(); assert(u.rows[1].key=='renew' and not u.rows[4].key)
+click('Cancel'); click('WHITE'); assert(A.db.target.color=='GOLD' and updates==2)
+print('UI mock regression passed')
