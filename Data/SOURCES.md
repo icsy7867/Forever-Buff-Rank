@@ -32,3 +32,8 @@ API investigation:
 - https://mobalytics.gg/wow-forever/classes/priest-pvp-guide — low-rank buffs used as dispel protection.
 - https://foreverchanges.pro/downrank-calculator — low-rank gear scaling penalty; downranking remains situational.
 - Presets are addon UX recommendations, not a claim that all listed buffs should be downranked or that all non-default spells are useless.
+
+## v0.3.0 visual research
+- https://github.com/Hackblarvest/EverAuras — documents native aura rendering, missing-aura displays and the limitation that missing displays have no reliable removal animation start event. FBR uses independent ordinary backing textures, not secret geometry extraction or the other addon's implementation.
+- https://wowforeverguides.com/addons/patterns — Forever Settings API support; register native canvas category with Settings.RegisterAddOnCategory.
+- https://warcraft.wiki.gg/wiki/Creating_a_settings_menu — canvas registration patterns.

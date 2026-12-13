@@ -11,12 +11,17 @@ function N.Load()
     return true
 end
 local function signature(s,slots)
-    return table.concat({s.size,s.font,s.corner,tostring(s.own),tostring(s.spread),s.spacing,tostring(s.swipe),s.anchor,s.color,s.outline,s.wrap,s.rows,A.Selection.Signature(slots)},':')
+    return table.concat({s.size,s.font,s.corner,tostring(s.own),tostring(s.spread),s.spacing,tostring(s.swipe),s.anchor,s.color,s.outline,s.wrap,s.rows,A.Selection.Signature(slots),A.Alerts and A.Alerts.Signature(s) or ''},':')
 end
 local function createSlots(host,s,unit,slots)
     local container=CreateFrame('AuraContainer',nil,host,'CustomAuraContainerTemplate')
     host.container=container
     container:SetAllPoints(host)
+    if A.Alerts and s.missing then
+        local ok,err=pcall(function() container:SetFrameLevel(host:GetFrameLevel()+5) end)
+        host.missingLayerOK=ok
+        if not ok then A:Error('missing icon layer',err) end
+    end
     container:SetUnit(unit)
     for _,slot in ipairs(slots) do
         local rankNumber,id=slot.rank,slot.id
@@ -36,6 +41,7 @@ local function createSlots(host,s,unit,slots)
                 end
                 local label=button:CreateFontString(nil,'OVERLAY',nil,7)
                 A.Layout.RankText(label,s,rankNumber)
+                if A.Alerts and s.coverBorder then A:Try('low-rank border',A.Alerts.Cover,button,s,slot) end
             end,
         })
     end
@@ -43,6 +49,7 @@ end
 local function stop(host)
     if host.container and not host.detached then pcall(host.container.SetUnit,host.container,nil) end
     host.detached=true; host:Hide()
+    if A.Alerts then A.Alerts.Clear(host) end
 end
 function N.Refresh(found)
     if A:Locked() then return end
@@ -68,20 +75,24 @@ function N.Refresh(found)
                 local style={}; for k,v in pairs(s) do style[k]=v end
                 local ok,err=pcall(createSlots,host,style,d.unit,slots)
                 host.valid=ok
-                if ok then host.boundUnit=d.unit end
+                if ok then
+                    host.boundUnit=d.unit
+                    if A.Alerts then A:Try('visual alert setup',A.Alerts.Build,host,style,slots,d.unit) end
+                end
                 if not ok then A:Error('native slot creation',err); stop(host); if host.container then pcall(host.container.Hide,host.container) end end
             end
             if host.valid or A.preview then
                 local ok,err=pcall(function()
                     local geometry=table.concat({s.anchor,s.x,s.y,s.size,s.opacity},':')
                     if host.geometry~=geometry then A.Layout.Anchor(host,frame,s); host.geometry=geometry end
-                    if host.valid and (host.boundUnit~=d.unit or host.detached) then host.container:SetUnit(d.unit); host.boundUnit=d.unit; host.detached=false end
+                    if host.valid and (host.boundUnit~=d.unit or host.detached) then host.container:SetUnit(d.unit); host.boundUnit=d.unit; host.detached=false; if A.Alerts then A.Alerts.Bind(host,d.unit) end end
                     host.kind=d.kind; host:Show()
                     local preview=A.preview==true
-                    if host.previewActive~=preview then
-                        host.preview:SetShown(preview)
-                        if host.valid then host.container:SetShown(not preview) end
-                        host.previewActive=preview
+                    local alertPreview=A.alertPreview==true and host.alerts~=nil and host.alerts.hasMissing==true
+                    if host.previewActive~=preview or host.alertPreviewActive~=alertPreview then
+                        host.preview:SetShown(preview and not alertPreview)
+                        if host.valid then host.container:SetShown(not preview and not alertPreview) end
+                        host.previewActive=preview; host.alertPreviewActive=alertPreview
                     end
                 end)
                 if not ok then A:Error('native slot bind',err); stop(host) end

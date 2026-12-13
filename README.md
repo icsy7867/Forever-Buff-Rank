@@ -1,6 +1,6 @@
-# Forever Buff Ranks 0.2.1
+# Forever Buff Ranks 0.3.0
 
-Standalone addon for WoW Forever interface 16001. No other addons required. Tracks 114 ordinary learnable rank IDs across 17 helpful spell families from all nine classes (not NPC/item copies). Rejuvenation side indicators were observed working in the earlier release, including on focus during combat. New spells and v0.2.1 still require live testing.
+Standalone addon for WoW Forever interface 16001. No other addons required. Tracks 114 ordinary learnable rank IDs across 17 helpful spell families from all nine classes (not NPC/item copies). Rejuvenation side indicators were observed working in the earlier release, including on focus during combat. Expanded spell support and v0.3.0 visual alerts still require live testing.
 
 ## Installation
 
@@ -13,6 +13,8 @@ Extract `ForeverBuffRanks.zip` into `World of Warcraft/_forever_/Interface/AddOn
 | Command | Action |
 |---|---|
 | `/fbr` | Open settings |
+| `/fbr alerts` | Open visual notification settings |
+| `/fbr alerttest` | Toggle missing-buff preview on eligible configured frames |
 | `/fbr spells` | Open class-grouped spell selection |
 | `/fbr probe 774` | Inspect optional static client rank metadata outside combat; diagnostic only |
 | `/fbr test` | Toggle synthetic preview (one sample rank per enabled family) on visible side-enabled frames, outside combat |
@@ -37,7 +39,7 @@ Caster filter: Frame default inherits the per-frame My buffs default checkbox; M
 | Druid | Rejuvenation (11), Regrowth (9), Mark of the Wild (7), Thorns (6) |
 | Priest | Renew (10), Power Word: Shield (10), Power Word: Fortitude (6) |
 | Paladin | Blessing of Might (7), Blessing of Wisdom (6) |
-| Shaman | Lightning Shield (7) |
+| Shaman | Lightning Shield (7), Riptide (3) |
 | Mage | Arcane Intellect (5), Mana Shield (6) |
 | Warlock | Demon Armor (5) |
 | Warrior | Battle Shout (7) |
@@ -45,6 +47,29 @@ Caster filter: Frame default inherits the per-frame My buffs default checkbox; M
 | Rogue | Slice and Dice (2) |
 
 Compact by spell: one preconfigured position per own-only spell, with its alternative ranks sharing that position. In all-caster mode each rank has its own position. Positions are assigned only to selected families and unsuppressed ranks; inactive spells still reserve space. Rows help avoid very wide strips; all-caster and fixed-rank-strip modes still reserve separate positions per rank, so the two-row example assumes compact own-only mode. A gap-free row of active-only buffs is not implemented because it would require another native layout mechanism that retains static labels without reading protected aura state. Selecting all 114 ranks for every raid frame may be expensive and is untested; start with 2–4 spells. For the same rank from several casters, the native slot displays at most one aura, not a separate indicator for each caster.
+
+## Visual notifications (0.3.0)
+
+Open **Esc → Options → AddOns → Forever Buff Ranks**. The registered page opens the movable Frame appearance, Tracked spells, and Visual notifications editors. The existing editors are retained so they can be moved away from the actual unit frames for live preview; slash commands still work. If the Settings API is unavailable, use `/fbr` or `/fbr alerts`.
+
+All new visual features are off by default; frame appearance and spell selections migrate unchanged. Choose Player, Target, Focus, Party or Raid in Visual notifications. Rank indicators must also be enabled on that frame type. The Alerts checkbox in `/fbr spells` independently excludes a selected spell from notification visuals; it remains a normal rank indicator. The PvP defaults button stages a class preset with existing low-cost protective buff candidates (Druid adds Mark of the Wild and Thorns; other classes vary). Apply commits the preset. This does not automatically select a rank or cast spells, and the preset is not a verified list of optimal dispel-cover spells for every class.
+
+- Missing icon: dim, desaturated spell icon with configurable opacity, color and optional X. Built behind the native active icon; the active icon obscures it while present. No Lua reads of native visibility. A missing icon indicates absence of a tracked rank/family, including before first cast, natural expiration, cancellation and dispel. It is not proof of purge. Optionally display only during combat. Compact own-only positions are recommended; all-caster/fixed-rank-strip markers are disabled by default to prevent dozens of empty rank markers, and can be explicitly enabled.
+- Low-rank active border: configurable color and highest highlighted rank (1–3), on the existing native button. Static styling, not a removal notification.
+- Unit labels: optional S (self), T (target), F (focus), party 1–4 or R1–R40, based on actual unit tokens, not visual ordering. The label uses the rank font size. Identical units may appear on multiple frame types; visuals are intentionally local to each frame.
+- Early-loss border: optional brief colored outline for a previously seen buff that disappears more than one second before the last readable expiration. Only outside combat and when all relevant aura fields and unit GUID are readable. A normal expiration is not a loss; changing target, roster, restricted data or entering combat clears history. This is not a confirmed dispel (manual cancellation and rank replacement in fixed strips may look similar). No combat-log interception or hidden-state inspection. Configurable duration 1–5 seconds.
+- `/fbr alerttest` hides active native indicators on frames with enabled missing markers so you can preview the missing appearance; toggle again to return to live display. Normal `/fbr test` previews active ranks. No sound feature in this release.
+
+Missing markers are drawn only for eligible, living friendly units; if the client restricts eligibility checks they are suppressed. Auras that cannot be filtered by the native engine, out-of-range updates, hidden maximum ranks and other native visibility restrictions can make an indicator appear absent. The in-game layer ordering and combat behavior are unverified. Do not interpret the indicator as an authoritative event log. Settings changes are applied outside combat.
+
+### Visual test matrix
+
+1. Enable target/player/focus/party rank indicators as desired; enable Missing icon and unit labels on those tabs. Verify normal live Rejuvenation/Regrowth covers the matching marker; expiration reveals it again.
+2. Enable two rows; confirm markers and live icons align. Change color, opacity, X and low-rank threshold. Uncheck Alerts on one spell and confirm only that spell loses the additional visuals.
+3. Test a friendly target and focus, then an enemy, dead unit and no target. Verify markers never remain on an invalid unit. Test normal and raid-style party frames, including the self frame; labels follow unit tokens.
+4. In combat, compare natural expiration, enemy Purge/Dispel Magic, manual cancellation and rank replacement. Missing icon should show whenever the tracked aura is absent. No timed early-loss border should appear in combat.
+5. Outside combat, enable Early-loss border; manually cancel a buff with several seconds remaining and verify a brief outline. Let another expire normally; no outline. Switch targets, and verify no stale alert. Test a hidden maximum rank; its absence marker tracks only displayed ranks.
+6. Open the normal AddOns settings entry and each editor. Test changes while in combat (deferred native reconfiguration). Report `/fbr status` and Lua errors with build and frame style.
 
 ## First test
 
@@ -68,4 +93,4 @@ The native path uses a `CustomAuraContainerTemplate` with one exact spell-ID slo
 
 ## Development
 
-Native buff overlays are removed from this release. The previous v0.1.3 archive retains the experimental implementation for future dev/beta work. No overlay code is loaded or shipped here. Run `texlua Tests/Smoke.lua`, `texlua Tests/Events.lua`, `texlua Tests/Selection.lua`, `texlua Tests/Native.lua`, `texlua Tests/UI.lua`, and `texlua Tests/DefaultsRows.lua` from the addon root for offline regression tests. These do not simulate client secret values, taint, rendering or live frame restrictions. See `Data/SOURCES.md` for catalog provenance.
+Native buff overlays are removed from this release. The previous v0.1.3 archive retains the experimental implementation for future dev/beta work. No overlay code is loaded or shipped here. Run `texlua Tests/Smoke.lua`, `texlua Tests/Events.lua`, `texlua Tests/Selection.lua`, `texlua Tests/Native.lua`, `texlua Tests/UI.lua`, `texlua Tests/DefaultsRows.lua`, `texlua Tests/Alerts.lua`, and `texlua Tests/Options.lua` from the addon root for offline regression tests. These do not simulate client secret values, taint, rendering or live frame restrictions. See `Data/SOURCES.md` for catalog provenance.

@@ -25,3 +25,8 @@
 - **Icon rows**: number of positions in each vertical column before starting another column. Zero selects legacy wrap; one creates a horizontal strip.
 - **Class preset**: initial enabled spells for a character’s class, editable through My class defaults and Apply.
 - **Character spell profile**: character-specific tracked spell preferences; visual frame settings remain shared.
+
+- **Missing marker**: ordinary dim backing tile revealed when no configured native rank icon covers its reserved position. Absence does not establish cause or timing.
+- **Cover rank**: rank at or below a configured threshold, highlighted statically for optional low-cost buff protection.
+- **Early loss**: observed disappearance before the last readable expiry, only outside combat; may be cancellation, replacement or dispel. Not a combat dispel event.
+- **Unit label**: token-derived S/T/F, party number or R-number beside a unit frame; not its screen order.

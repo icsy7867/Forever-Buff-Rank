@@ -12,7 +12,7 @@ local function clone()
     local result={}
     for _,spell in ipairs(A.catalog) do
         local p=A.db.spells[spell.key]
-        result[spell.key]={enabled=p.enabled,source=p.source,maximum=p.maximum}
+        result[spell.key]={enabled=p.enabled,source=p.source,maximum=p.maximum,visual=p.visual~=false}
     end
     return result
 end
@@ -23,7 +23,7 @@ function U.Open()
 end
 function U.Build()
     local p=CreateFrame('Frame','ForeverBuffRanksSpellSettings',UIParent,'BackdropTemplate'); U.panel=p
-    p:SetSize(660,365); p:SetPoint('CENTER',0,40); p:SetFrameStrata('DIALOG'); p:SetFrameLevel(100); p:SetClampedToScreen(true); p:EnableMouse(true); p:SetMovable(true)
+    p:SetSize(730,390); p:SetPoint('CENTER',0,40); p:SetFrameStrata('FULLSCREEN_DIALOG'); p:SetFrameLevel(100); p:SetClampedToScreen(true); p:EnableMouse(true); p:SetMovable(true)
     p:SetBackdrop({bgFile='Interface\\Buttons\\WHITE8X8',edgeFile='Interface\\Tooltips\\UI-Tooltip-Border',edgeSize=14}); p:SetBackdropColor(.06,.08,.10,.98)
     p:RegisterForDrag('LeftButton'); p:SetScript('OnDragStart',p.StartMoving); p:SetScript('OnDragStop',p.StopMovingOrSizing)
     local function text(t,x,y,style)
@@ -39,7 +39,7 @@ function U.Build()
         local key=class
         U.tabs[class]=button(class,14+(i-1)*70,-44,69,function() U.class=key; U.Update() end)
     end
-    text('Spell / rank count',49,-80,'GameFontNormal'); text('Caster filter',300,-80,'GameFontNormal'); text('Maximum rank',465,-80,'GameFontNormal')
+    text('Spell / rank count',49,-80,'GameFontNormal'); text('Caster filter',300,-80,'GameFontNormal'); text('Maximum rank',465,-80,'GameFontNormal'); text('Alerts',662,-80,'GameFontNormal')
     for i=1,4 do
         local row={}; U.rows[i]=row
         local y=-101-(i-1)*34
@@ -48,17 +48,20 @@ function U.Build()
         row.name=text('',72,y-5); row.name:SetWidth(216); row.name:SetJustifyH('LEFT')
         row.source=button('',290,y,155,function() if row.key then local v=U.draft[row.key]; v.source=cycle(sources,v.source); U.Update() end end)
         row.maximum=button('',450,y,193,function() if row.key then local v=U.draft[row.key]; v.maximum=cycle(maximums,v.maximum); U.Update() end end)
+        row.visual=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate'); row.visual:SetSize(24,24); row.visual:SetPoint('TOPLEFT',670,y)
+        row.visual:SetScript('OnClick',function(self) if row.key then U.draft[row.key].visual=self:GetChecked() and true or false; U.Update() end end)
         row.enabled:SetScript('OnClick',function(self) if row.key then U.draft[row.key].enabled=self:GetChecked() and true or false; U.Update() end end)
     end
     U.note=text('',18,-242); U.note:SetWidth(620); U.note:SetJustifyH('LEFT')
-    local tip=text('* Learned max applies only to your own buffs when the spellbook confirms a rank.\nAll casters: use catalog max to suppress the highest listed rank. Selection is per character, shared across frame types.',18,-266)
+    local tip=text('* Learned max applies only to your own buffs when the spellbook confirms a rank.\nAll casters: use catalog max to suppress the highest listed rank. Selection is per character. Alerts checkbox opts each spell into configured visual alerts.',18,-266)
     tip:SetWidth(625); tip:SetJustifyH('LEFT')
-    button('Apply',400,-326,115,function()
+    button('Apply',480,-350,115,function()
         A.Selection.Commit(A.db,U.draft); U.draft=nil; p:Hide(); A:RequestRefresh(); A.UI.Update(); A:Print('Spell selection saved'..(A:Locked() and '; will apply after combat.' or '.'))
     end)
-    button('Cancel',525,-326,115,function() p:Hide() end)
-    button('Clear this class',18,-326,145,function() for _,spell in ipairs(A.catalog) do if spell.class==U.class then U.draft[spell.key].enabled=false end end; U.Update() end)
-    button('My class defaults',170,-326,170,function() U.draft=A.Selection.Defaults(); U.class=A.Selection.ClassName(); U.Update() end)
+    button('Cancel',605,-350,115,function() p:Hide() end)
+    button('Clear this class',18,-350,145,function() for _,spell in ipairs(A.catalog) do if spell.class==U.class then U.draft[spell.key].enabled=false end end; U.Update() end)
+    button('My class defaults',170,-350,145,function() U.draft=A.Selection.Defaults(); U.class=A.Selection.ClassName(); U.Update() end)
+    button('PvP defaults',320,-350,150,function() U.draft=A.Selection.PvPDefaults(); U.class=A.Selection.ClassName(); U.Update() end)
     p:SetScript('OnHide',function() U.draft=nil end)
     p:Hide()
 end
@@ -72,10 +75,10 @@ function U.Update()
     for class,b in pairs(U.tabs) do if class==U.class then b:Disable() else b:Enable() end end
     for i,row in ipairs(U.rows) do
         local spell=list[i]; row.key=spell and spell.key or nil
-        for _,control in ipairs({row.enabled,row.icon,row.name,row.source,row.maximum}) do control:SetShown(spell~=nil) end
+        for _,control in ipairs({row.enabled,row.icon,row.name,row.source,row.maximum,row.visual}) do control:SetShown(spell~=nil) end
         if spell then
             local p=U.draft[spell.key]
-            row.enabled:SetChecked(p.enabled); row.icon:SetTexture(A:SpellIcon(spell)); row.name:SetText(spell.name..' ('..#spell.ids..')')
+            row.enabled:SetChecked(p.enabled); row.visual:SetChecked(p.visual~=false); row.icon:SetTexture(A:SpellIcon(spell)); row.name:SetText(spell.name..' ('..#spell.ids..')')
             row.source:SetText(sourceText[p.source]); row.maximum:SetText(maximumText[p.maximum])
         end
     end

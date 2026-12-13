@@ -1,3 +1,12 @@
+## 0.3.0 — Visual notifications
+
+- Optional per-frame missing-buff icons, color/opacity/X, combat-only mode and opt-in rank-strip markers.
+- Static low-rank active border, rank threshold and optional unit-token labels for self, target, focus, party and raid.
+- Optional short early-loss border using readable aura snapshots outside combat only; never claim confirmed purge/dispel. Clear state on restriction, combat or unit changes.
+- Per-spell Alerts toggle; PvP class presets from existing catalog; all new visuals off by default.
+- Registered standard Blizzard AddOns settings category with launchers to movable editors; added `/fbr alerts` and `/fbr alerttest`.
+- Expanded regression tests; native layering and live combat still require client validation. Audio and confirmed purge-only notifications deferred.
+
 ## 0.2.1
 
 - Class-aware defaults for Druid (Rejuvenation, Regrowth), Priest (Renew, Power Word: Shield), Shaman (Riptide); other classes opt in.

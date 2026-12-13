@@ -13,7 +13,7 @@ function U.Open()
 end
 function U.Build()
     local p=CreateFrame('Frame','ForeverBuffRanksSettings',UIParent,'BackdropTemplate'); U.panel=p
-    p:SetSize(440,605); p:SetPoint('CENTER'); p:SetFrameStrata('DIALOG'); p:SetClampedToScreen(true); p:EnableMouse(true); p:SetMovable(true)
+    p:SetSize(440,635); p:SetPoint('CENTER'); p:SetFrameStrata('FULLSCREEN_DIALOG'); p:SetClampedToScreen(true); p:EnableMouse(true); p:SetMovable(true)
     p:SetBackdrop({bgFile='Interface\\Buttons\\WHITE8X8',edgeFile='Interface\\Tooltips\\UI-Tooltip-Border',edgeSize=14}); p:SetBackdropColor(.06,.08,.10,.97)
     p:RegisterForDrag('LeftButton'); p:SetScript('OnDragStart',p.StartMoving); p:SetScript('OnDragStop',p.StopMovingOrSizing)
     local title=p:CreateFontString(nil,'OVERLAY','GameFontNormalLarge'); title:SetPoint('TOP',0,-16); title:SetText('Forever Buff Ranks '..A.version)
@@ -50,9 +50,11 @@ function U.Build()
     end
     toggle('own','My buffs default',16,y); toggle('spread','Fixed rank strip',220,y); y=y-26
     toggle('swipe','Cooldown swipe',16,y)
-    button('Toggle preview',220,y,200,function() A.preview=not A.preview; A:RequestRefresh(); U.Update() end)
+    button('Toggle preview',220,y,200,function() A.alertPreview=false; A.preview=not A.preview; A:RequestRefresh(); U.Update() end)
     y=y-32
     U.spellButton=button('Choose tracked spells',16,y,404,function() A.SpellUI.Open() end)
+    y=y-30
+    button('Visual alerts',16,y,404,function() A.AlertUI.Open(U.kind) end)
     U.note=text('',16,y-30); U.note:SetWidth(405); U.note:SetJustifyH('LEFT')
     p:Hide()
 end

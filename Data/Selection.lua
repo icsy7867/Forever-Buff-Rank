@@ -10,7 +10,13 @@ end
 function S.ClassName() return classNames[S.Class()] or 'Druid' end
 function S.Defaults()
     local result={}; local preset=presets[S.Class()] or {}
-    for _,spell in ipairs(A.catalog) do result[spell.key]={enabled=preset[spell.key]==true,source='inherit',maximum='show'} end
+    for _,spell in ipairs(A.catalog) do result[spell.key]={enabled=preset[spell.key]==true,source='inherit',maximum='show',visual=true} end
+    return result
+end
+function S.PvPDefaults()
+    local result=S.Defaults()
+    local extras={DRUID={'mark','thorns'},PRIEST={'fortitude'},MAGE={'intellect'},PALADIN={'might','wisdom'},WARLOCK={'demonArmor'},SHAMAN={'lightning'}}
+    for _,key in ipairs(extras[S.Class()] or {}) do result[key].enabled=true end
     return result
 end
 local function profileKey()
@@ -49,6 +55,7 @@ function S.Init(db)
         local p=chosen[spell.key]
         if type(p)~='table' then p={}; chosen[spell.key]=p end
         if type(p.enabled)~='boolean' then p.enabled=defaults[spell.key].enabled end
+        if type(p.visual)~='boolean' then p.visual=true end
         if not ({inherit=true,mine=true,all=true})[p.source] then p.source='inherit' end
         if not ({show=true,learned=true,catalog=true})[p.maximum] then p.maximum='show' end
     end
@@ -88,7 +95,7 @@ function S.Plan(s,spells,learned)
             local count=0
             for rank,id in ipairs(spell.ids) do
                 if rank~=excluded then
-                    slots[#slots+1]={key=spell.key..'_'..rank,spell=spell,id=id,rank=rank,own=own,position=base+(split and count or 0)}
+                    slots[#slots+1]={key=spell.key..'_'..rank,spell=spell,id=id,rank=rank,own=own,visual=p.visual~=false,position=base+(split and count or 0)}
                     count=count+1
                 end
             end
@@ -107,6 +114,6 @@ function S.Learned(spells)
 end
 function S.Signature(slots)
     local parts={}
-    for i,slot in ipairs(slots) do parts[i]=slot.id..'/'..slot.position..'/'..(slot.own and 'm' or 'a') end
+    for i,slot in ipairs(slots) do parts[i]=slot.id..'/'..slot.position..'/'..(slot.own and 'm' or 'a')..'/'..(slot.visual and 'v' or '-') end
     return table.concat(parts,',')
 end

@@ -1,5 +1,5 @@
 local _, A = ...
-A.version = '0.2.1'
+A.version = '0.3.0'
 A.kinds = {'target','party','raid','player','focus'}
 A.errors = {}
 A.debug = false
@@ -25,7 +25,7 @@ function A:Try(where, fn, ...)
     if not ok then self:Error(where,a); return nil end
     return a,b
 end
-local defaults = {mode='off', anchor='RIGHT', x=6, y=0, size=26, font=16, opacity=100, corner='TOPLEFT', own=true, spread=false, spacing=3, swipe=true, color='WHITE', outline='OUTLINE', wrap=0, rows=1}
+local defaults = {mode='off', anchor='RIGHT', x=6, y=0, size=26, font=16, opacity=100, corner='TOPLEFT', own=true, spread=false, spacing=3, swipe=true, color='WHITE', outline='OUTLINE', wrap=0, rows=1, missing=false, missingOpacity=45, missingColor='RED', missingMark=true, missingRankStrip=false, missingCombatOnly=false, coverBorder=false, coverColor='GOLD', coverRank=1, unitBadge=false, lossFlash=false, flashSeconds=2}
 A.defaults = defaults
 function A:InitDB(reset)
     if reset then
@@ -55,7 +55,8 @@ function A:InitDB(reset)
         if not ({TOPLEFT=true,TOPRIGHT=true,BOTTOMLEFT=true,BOTTOMRIGHT=true,CENTER=true})[s.corner] then s.corner='TOPLEFT' end
         if not ({WHITE=true,GOLD=true,GREEN=true,CYAN=true,RED=true})[s.color] then s.color='WHITE' end
         if not ({OUTLINE=true,THICKOUTLINE=true,NONE=true})[s.outline] then s.outline='OUTLINE' end
-        for k,r in pairs({size={12,64},font={8,36},opacity={20,100},x={-120,120},y={-120,120},spacing={0,20},wrap={0,20},rows={0,20}}) do
+        for _,k in ipairs({'missingColor','coverColor'}) do if not ({WHITE=true,GOLD=true,GREEN=true,CYAN=true,RED=true})[s[k]] then s[k]=defaults[k] end end
+        for k,r in pairs({missingOpacity={10,100},coverRank={1,3},flashSeconds={1,5},size={12,64},font={8,36},opacity={20,100},x={-120,120},y={-120,120},spacing={0,20},wrap={0,20},rows={0,20}}) do
             local n=s[k]; if n~=n then n=defaults[k] end; s[k]=math.max(r[1],math.min(r[2],math.floor(n)))
         end
     end

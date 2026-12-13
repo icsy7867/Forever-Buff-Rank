@@ -16,7 +16,7 @@ local function widget()
     return f
 end
 function CreateFrame() local f=widget(); frames[#frames+1]=f; return f end
-load('Core.lua'); load('Data/SpellRanks.lua'); load('Data/Selection.lua'); load('UI/SpellSettings.lua'); load('UI/Settings.lua')
+load('Core.lua'); load('Data/SpellRanks.lua'); load('Data/Selection.lua'); load('UI/SpellSettings.lua'); load('UI/Settings.lua'); load('UI/AlertSettings.lua')
 A:InitDB(true); A.db.spells.regrowth.enabled=false; A.Print=function() end; local updates=0; A.RequestRefresh=function() updates=updates+1 end
 A.UI.Open(); assert(A.UI.panel.shown and A.UI.spellButton.text:find('1 enabled'))
 local function click(label)
@@ -33,4 +33,4 @@ click('Apply'); assert(A.db.spells.regrowth.enabled and A.db.spells.regrowth.sou
 assert(A.UI.spellButton.text:find('2 enabled'))
 A.SpellUI.Open(); u.tabs.Priest.scripts.OnClick(); assert(u.rows[1].key=='renew' and not u.rows[4].key)
 click('Cancel'); click('WHITE'); assert(A.db.target.color=='GOLD' and updates==2)
-print('UI mock regression passed')
+A.AlertUI.Open('party'); local au=A.AlertUI; assert(au.panel.shown and au.kind=='party'); au.controls.missing.checked=true; au.controls.missing.scripts.OnClick(au.controls.missing); assert(A.db.party.missing and not A.db.target.missing); au.tabs.focus.scripts.OnClick(); assert(au.kind=='focus' and not au.controls.missing.checked); A.SpellUI.Open(); u.tabs.Druid.scripts.OnClick(); u.rows[1].visual.checked=false; u.rows[1].visual.scripts.OnClick(u.rows[1].visual); click('Apply'); assert(A.db.spells.rejuvenation.visual==false); print('UI mock regression passed')
