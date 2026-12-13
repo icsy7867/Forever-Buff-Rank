@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Forever Buff Ranks
+## Notes: Multi-class buff rank indicators for WoW Forever
+## Version: 0.2.1
+## SavedVariables: ForeverBuffRanksDB
+Core.lua
+Data/SpellRanks.lua
+Data/Selection.lua
+Data/SpellProbe.lua
+Frames/Registry.lua
+Display/Layout.lua
+Engine/NativeSlots.lua
+UI/SpellSettings.lua
+UI/Settings.lua
+Events.lua
